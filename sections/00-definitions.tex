@@ -1,0 +1,174 @@
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,positioning,shapes.multipart}
+\usepackage[main=english,polish]{babel}
+\usepackage{ragged2e}
+\usepackage{csquotes}
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  maxcitenames=2,
+  doi=false,
+  isbn=false,
+  url=true
+]{biblatex}
+\addbibresource{refs.bib}
+
+\definecolor{cookieDemoBlue}{HTML}{356AE6}
+\usetheme[
+  accent=cookieDemoBlue,
+  progressbar=foot,
+  sectionpage=progressbar,
+  subsectionpage=progressbar,
+  numbering=fraction,
+  numberrail=subsection,
+  block=fill,
+  notes=hide,
+  toc=aftertitle,
+  closing=contact
+]{cookie}
+
+\lstset{style=cookie}
+
+\title[Cookie]{Cookie Beamer Theme}
+\subtitle{A LuaLaTeX Beamer theme with modern visuals}
+\author[Mars]{SeniorMars}
+\cookieemail{seniormars@rice.edu}
+\institute{Mathematics}
+\cookieuni{Rice University}
+\cookielocation{Houston, Texas}
+\date{June 21, 2026}
+\cookietagline{A small theme for modern slides}
+\cookietitleimage{assets/cookie-background.png}
+\cookieclosingtitle{Thank you}
+\cookieclosingtext{Questions, forks, and bug reports are welcome.}
+\cookieclosingqr{https://example.org/cookie-beamer}
+\cookieclosingqrlabel{Replace with your project URL}
+
+\titlegraphic{%
+  \begin{tikzpicture}[scale=.70]
+    \fill[white,opacity=.94] (0,0) circle[radius=1.15];
+    \fill[cookieDemoBlue!82!black] (-.43,.40) circle[radius=.12];
+    \fill[cookieDemoBlue!82!black] (.36,.50) circle[radius=.10];
+    \fill[cookieDemoBlue!82!black] (.52,-.22) circle[radius=.13];
+    \fill[cookieDemoBlue!82!black] (-.38,-.43) circle[radius=.09];
+    \fill[cookieDemoBlue!82!black] (.02,.02) circle[radius=.11];
+  \end{tikzpicture}%
+}
+
+\newsavebox{\cookieDemoPenguin}
+\savebox{\cookieDemoPenguin}{\cookiepenguin[scale=.31]}
+\newcommand{\cookiedemomathcomparisonbody}{%
+  \footnotesize
+  \setlength{\abovedisplayskip}{.24em}%
+  \setlength{\belowdisplayskip}{.24em}%
+  \begin{columns}[T,onlytextwidth]
+    \column{.18\textwidth}
+      \centering
+      \cookiekicker{Lining}\par
+      \vspace{.45em}
+      1234567890
+
+    \column{.18\textwidth}
+      \centering
+      \cookiekicker{Oldstyle}\par
+      \vspace{.45em}
+      \oldstylenums{1234567890}
+
+    \column{.22\textwidth}
+      \centering
+      \cookiekicker{Accents}\par
+      \vspace{.45em}
+      $\hat{x},\;\check{x},\;\tilde{a},\;\bar{a},\;\dot{y},\;\ddot{y}$
+
+    \column{.36\textwidth}
+      \centering
+      \cookiekicker{Differentials}\par
+      \vspace{.45em}
+      $\displaystyle \iiint f(x,y,z)\,\mathrm dx\,\mathrm dy\,\mathrm dz$
+  \end{columns}
+
+  \vspace{.30em}
+  \begin{columns}[c,onlytextwidth]
+    \column{.47\textwidth}
+      \[
+        \frac{1}{\displaystyle 1+
+          \frac{1}{\displaystyle 2+
+          \frac{1}{\displaystyle 3+x}}}
+        +
+        \frac{1}{1+\frac{1}{2+\frac{1}{3+x}}}
+      \]
+
+    \column{.47\textwidth}
+      \[
+        F:\left|\begin{array}{ccc}
+          F''_{xx} & F''_{xy} & F'_x \\
+          F''_{yx} & F''_{yy} & F'_y \\
+          F'_x     & F'_y     & 0
+        \end{array}\right|=0
+      \]
+  \end{columns}
+
+  \vspace{.02em}
+  \begin{columns}[c,onlytextwidth]
+    \column{.30\textwidth}
+      \[
+        \mathop{\int\!\!\!\int}_{\mathbf{x}\in\mathbb R^2}
+        \!\langle \mathbf{x},\mathbf{y}\rangle\,\mathrm d\mathbf{x}
+      \]
+
+    \column{.34\textwidth}
+      \[
+        \overline{\overline{a\alpha}^2+\underline{b\beta}
+        +\overline{\overline{d\delta}}}
+      \]
+
+    \column{.30\textwidth}
+      \[
+        \left]0,1\right[+\lceil x\rfloor-\langle x,y\rangle
+      \]
+  \end{columns}
+
+  \vspace{.05em}
+  \begin{columns}[c,onlytextwidth]
+    \column{.44\textwidth}
+      \[
+        \begin{aligned}
+          e^x &\approx 1+x+x^2/2! \\
+              &\quad{}+x^3/3!+x^4/4!
+        \end{aligned}
+      \]
+
+    \column{.50\textwidth}
+      \[
+        \binom{n+1}{k}=\binom{n}{k}+\binom{n}{k-1}
+      \]
+  \end{columns}
+
+  \vspace{-.15em}
+  {\scriptsize
+  \[
+    \begin{aligned}
+      p(R,\phi)
+      &\sim \int_{-\infty}^{\infty}
+      \frac{
+        \tilde{W}_n(\gamma)
+        \exp\!\left[
+          \imath R/a
+          \left(\sqrt{k^2a^2-\gamma^2}\cos\phi\right)
+        \right]
+      }{
+        \left(k^2a^2-\gamma^2\right)^{3/4}
+      }\\[-.15em]
+      &\qquad{}\times
+      \frac{1}{
+        {H_n^{\prime}}_n^{(1)}
+        \left(\sqrt{k^2a^2-\gamma^2}\right)
+      }\,d\gamma .
+    \end{aligned}
+  \]
+  }%
+}
