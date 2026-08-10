@@ -1,0 +1,14 @@
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb*
+*.fls
+*.listing
+*.log
+*.nav
+*.out
+*.snm
+*.synctex*
+*.toc
+*.vrb
