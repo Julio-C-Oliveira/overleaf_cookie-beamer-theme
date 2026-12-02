@@ -681,7 +681,7 @@
 \newcommand{\cookie@agendarendertoc}[1][]{%
   \ifblank{#1}{%
     \cookie@agendatotal=\cookie@totalsections\relax
-    \ifnum\cookie@agendatotal>8\relax
+    \ifnum\cookie@agendatotal>6\relax
       \cookie@agendasplit=\cookie@agendatotal
       \advance\cookie@agendasplit by 1\relax
       \divide\cookie@agendasplit by 2\relax
