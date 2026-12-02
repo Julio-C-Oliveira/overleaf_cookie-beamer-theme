@@ -118,13 +118,41 @@ No fonts are bundled. To use your own setup, choose `fonts=none` and load
 \setmonofont{Your Mono Font}
 ```
 
-## Metadata, title images, and the closing QR
+All font families and per-element font sizes (title page, multi-author grids,
+agenda, section dividers, footline, closing slide, and listings) are
+centralized in `theme/fonttheme.sty`. Edit that file directly or override any
+`\setbeamerfont{cookie ...}` entry after `\usetheme[...]{cookie}`.
+
+## Authors, metadata, title images, and the closing QR
+
+For one or multiple authors with individual emails and institutions, register
+each author with `\cookieaddauthor`:
+
+```tex
+\cookieaddauthor[Mars]{SeniorMars}{seniormars@rice.edu}{Rice University}
+\cookieaddauthor[Júlio]{Júlio C}{julio3.oliveir@gmail.com}{UFPA}
+
+% Optional: override the automatically generated footline label
+% \cookieshortauthor{Mars, Júlio \& Ana}
+
+% Optional: reset the author list
+% \cookieclearauthors
+```
+
+- `[Short Name]` is optional (defaults to the full name); `{email}` and
+  `{institution}` may be left empty (`{}`).
+- **Title & closing slides:** render a single column for 1 author or an
+  adaptive 2-column grid for 2+ authors (with clickable `mailto:` links and
+  progressive sizing for 2, 3–4, and 5+ authors).
+- **Footline:** auto-generates `Author1` (1 author), `Author1 & Author2`
+  (2 authors), or `Author1 et al.` (3+ authors), expanding the author slot
+  automatically without overlapping the short title.
+- **Compatibility:** if `\cookieaddauthor` is not called, standard `\author`,
+  `\cookieemail`, `\institute`, and `\cookieuni` continue to work as before.
 
 All extended title-page fields are optional and safe when empty:
 
 ```tex
-\cookieemail{you@example.edu}
-\cookieuni{Your University}
 \cookielocation{Your City}
 \cookietagline{A short kicker above the title}
 \cookietitleimage{assets/title-image.jpg}
@@ -416,10 +444,14 @@ TikZ libraries explicitly when a deck uses them.
 
 ## Files
 
-- `beamerthemecookie.sty` - the theme.
-- `demo.tex` / `demo.pdf` - blocks, theorem/proof, math, code, overlays,
-  system diagrams, quotes, notes source, citations, QR closing, three-column
-  composition, and image backgrounds.
+- `beamerthemecookie.sty` - theme entry point (packages, options, and module loader).
+- `theme/fonttheme.sty` - centralized font families and all `\setbeamerfont` sizes.
+- `theme/colortheme.sty` - color palette, light/dark modes, and block colors.
+- `theme/outertheme.sty` - margins, background images, progress bars, frametitle, footline, and note page.
+- `theme/innertheme.sty` - metadata, multi-author registry/grids, lists, blocks, title page, agenda, section/subsection dividers, standout frames, and closing slide.
+- `theme/components.sty` - reusable UI helpers (`cookiecard`, `cookiequote`, `cookiemodal`, `cookiebadge`, `cookiekicker`, `cookiepenguin`, TikZ overlay styles).
+- `theme/code.sty` - `cookiecode`, `listings` styles, `algorithm2e`, and `minted` defaults.
+- `demo.tex` / `sections/` / `demo.pdf` - modular demo presentation showcasing blocks, theorem/proof, math, code, overlays, system diagrams, quotes, notes source, citations, QR closing, three-column composition, and image backgrounds.
 - `refs.bib` - bibliography data used by the demo.
 - `assets/cookie-background.png` - demo image; replace it with your own.
 - `.latexmkrc` - local demo builds with LuaLaTeX and Biber.
