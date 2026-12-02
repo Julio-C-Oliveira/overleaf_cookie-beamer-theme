@@ -355,6 +355,183 @@
 \newcommand{\cookieclosingqr}[1]{\gdef\insertcookieclosingqr{#1}}
 \newcommand{\cookieclosingqrlabel}[1]{\gdef\insertcookieclosingqrlabel{#1}}
 
+% Multi-author registry:
+%   \cookieaddauthor[Short Name]{Full Name}{Email}{Institution}
+%   \cookieshortauthor{Custom footline label}
+%   \cookieclearauthors
+\newcount\cookie@authorcount
+\cookie@authorcount=0
+\newcommand{\insertcookieshortauthor}{}
+\newcommand{\cookieshortauthor}[1]{\gdef\insertcookieshortauthor{#1}}
+\newcommand{\cookie@allauthornames}{}
+\newcommand{\cookie@firstshort}{}
+\newcommand{\cookie@secondshort}{}
+
+\newcommand{\cookieclearauthors}{%
+  \global\cookie@authorcount=0\relax
+  \gdef\insertcookieshortauthor{}%
+  \gdef\cookie@allauthornames{}%
+  \gdef\cookie@firstshort{}%
+  \gdef\cookie@secondshort{}%
+}
+
+\newcommand{\cookie@autoshortauthor}{%
+  \ifnum\cookie@authorcount=1\relax
+    \cookie@firstshort
+  \else\ifnum\cookie@authorcount=2\relax
+    \cookie@firstshort\ \&\ \cookie@secondshort
+  \else\ifnum\cookie@authorcount>2\relax
+    \cookie@firstshort\ et al.%
+  \fi\fi\fi
+}
+
+\newcommand{\cookie@footlineauthor}{%
+  \ifdefempty{\insertcookieshortauthor}{%
+    \ifnum\cookie@authorcount>0\relax
+      \cookie@autoshortauthor
+    \else
+      \insertshortauthor
+    \fi
+  }{%
+    \insertcookieshortauthor
+  }%
+}
+
+\newcommand{\cookieaddauthor}[4][]{%
+  \global\advance\cookie@authorcount by 1\relax
+  \edef\cookie@idx{\number\cookie@authorcount}%
+  \ifblank{#1}{%
+    \csgdef{cookie@author@short@\cookie@idx}{#2}%
+    \ifnum\cookie@authorcount=1\relax\gdef\cookie@firstshort{#2}\fi
+    \ifnum\cookie@authorcount=2\relax\gdef\cookie@secondshort{#2}\fi
+  }{%
+    \csgdef{cookie@author@short@\cookie@idx}{#1}%
+    \ifnum\cookie@authorcount=1\relax\gdef\cookie@firstshort{#1}\fi
+    \ifnum\cookie@authorcount=2\relax\gdef\cookie@secondshort{#1}\fi
+  }%
+  \csgdef{cookie@author@name@\cookie@idx}{#2}%
+  \csgdef{cookie@author@email@\cookie@idx}{#3}%
+  \csgdef{cookie@author@inst@\cookie@idx}{#4}%
+  \ifnum\cookie@authorcount=1\relax
+    \gdef\cookie@allauthornames{#2}%
+  \else
+    \gappto\cookie@allauthornames{, #2}%
+  \fi
+  \author[\cookie@footlineauthor]{\cookie@allauthornames}%
+}
+
+\newcommand{\cookie@mailto}[1]{\href{mailto:#1}{#1}}
+\newcommand{\cookie@mailto@light}[1]{\href{mailto:#1}{\color{white!92!cookieAccent}#1}}
+
+\newcommand{\cookie@titleauthorcard}[4]{%
+  \raggedright
+  {\usebeamercolor[fg]{author}#2\csuse{cookie@author@name@#1}\par}%
+  \ifcsvoid{cookie@author@email@#1}{}{%
+    \vspace{.12em}%
+    {\usebeamercolor[fg]{author}#3\mdseries
+      \letcs\cookie@tmp@email{cookie@author@email@#1}%
+      \expandafter\cookie@mailto\expandafter{\cookie@tmp@email}\par}%
+  }%
+  \ifcsvoid{cookie@author@inst@#1}{}{%
+    \vspace{.14em}%
+    {\usebeamercolor[fg]{institute}#4\mdseries\csuse{cookie@author@inst@#1}\par}%
+  }%
+}
+
+\newcommand{\cookie@titleauthorgrid@step}[1]{%
+  \ifnum#1>\cookie@authorcount\relax\else
+    \ifodd#1\relax
+      \ifnum#1>1\relax\par\vspace{\cookie@ta@rowgap}\fi
+      \noindent
+    \else
+      \hfill
+    \fi
+    \begin{minipage}[t]{.475\linewidth}
+      \cookie@titleauthorcard{#1}{\cookie@ta@namefont}{\cookie@ta@emailfont}{\cookie@ta@instfont}%
+    \end{minipage}%
+    \expandafter\cookie@titleauthorgrid@step\expandafter{\the\numexpr#1+1\relax}%
+  \fi
+}
+
+\newcommand{\cookie@rendertitleauthors}{%
+  \ifnum\cookie@authorcount=1\relax
+    \begin{minipage}[t]{.51\paperwidth}
+      \cookie@titleauthorcard{1}{\usebeamerfont{author}}{\small}{\usebeamerfont{institute}}%
+    \end{minipage}\par
+  \else
+    \ifnum\cookie@authorcount>4\relax
+      \def\cookie@ta@namefont{\fontsize{8.2}{9.8}\selectfont\bfseries}%
+      \def\cookie@ta@emailfont{\fontsize{6.6}{8.0}\selectfont}%
+      \def\cookie@ta@instfont{\fontsize{6.8}{8.2}\selectfont}%
+      \def\cookie@ta@rowgap{.48em}%
+    \else\ifnum\cookie@authorcount>2\relax
+      \def\cookie@ta@namefont{\fontsize{9.0}{10.8}\selectfont\bfseries}%
+      \def\cookie@ta@emailfont{\fontsize{7.2}{8.8}\selectfont}%
+      \def\cookie@ta@instfont{\fontsize{7.5}{9.0}\selectfont}%
+      \def\cookie@ta@rowgap{.68em}%
+    \else
+      \def\cookie@ta@namefont{\fontsize{9.6}{11.4}\selectfont\bfseries}%
+      \def\cookie@ta@emailfont{\fontsize{7.6}{9.2}\selectfont}%
+      \def\cookie@ta@instfont{\fontsize{7.9}{9.5}\selectfont}%
+      \def\cookie@ta@rowgap{.80em}%
+    \fi\fi
+    \begin{minipage}[t]{.51\paperwidth}
+      \cookie@titleauthorgrid@step{1}%
+      \par
+    \end{minipage}\par
+  \fi
+}
+
+\newcommand{\cookie@closingauthorcard}[4]{%
+  \raggedright
+  {\color{white}#2\csuse{cookie@author@name@#1}\par}%
+  \ifcsvoid{cookie@author@email@#1}{}{%
+    \vspace{.12em}%
+    {\color{white!92!cookieAccent}#3\mdseries
+      \letcs\cookie@tmp@email{cookie@author@email@#1}%
+      \expandafter\cookie@mailto@light\expandafter{\cookie@tmp@email}\par}%
+  }%
+  \ifcsvoid{cookie@author@inst@#1}{}{%
+    \vspace{.14em}%
+    {\color{white!76!cookieAccent}#4\mdseries\csuse{cookie@author@inst@#1}\par}%
+  }%
+}
+
+\newcommand{\cookie@closingauthorgrid@step}[1]{%
+  \ifnum#1>\cookie@authorcount\relax\else
+    \ifodd#1\relax
+      \ifnum#1>1\relax\par\vspace{\cookie@ca@rowgap}\fi
+      \noindent
+    \else
+      \hfill
+    \fi
+    \begin{minipage}[t]{.475\linewidth}
+      \cookie@closingauthorcard{#1}{\cookie@ca@namefont}{\cookie@ca@emailfont}{\cookie@ca@instfont}%
+    \end{minipage}%
+    \expandafter\cookie@closingauthorgrid@step\expandafter{\the\numexpr#1+1\relax}%
+  \fi
+}
+
+\newcommand{\cookie@renderclosingauthors}{%
+  \ifnum\cookie@authorcount=1\relax
+    \cookie@closingauthorcard{1}{\normalsize\bfseries}{\small}{\footnotesize}%
+  \else
+    \ifnum\cookie@authorcount>4\relax
+      \def\cookie@ca@namefont{\fontsize{8.5}{10.2}\selectfont\bfseries}%
+      \def\cookie@ca@emailfont{\fontsize{7.0}{8.5}\selectfont}%
+      \def\cookie@ca@instfont{\fontsize{7.0}{8.5}\selectfont}%
+      \def\cookie@ca@rowgap{.60em}%
+    \else
+      \def\cookie@ca@namefont{\fontsize{9.5}{11.2}\selectfont\bfseries}%
+      \def\cookie@ca@emailfont{\fontsize{7.8}{9.4}\selectfont}%
+      \def\cookie@ca@instfont{\fontsize{7.6}{9.2}\selectfont}%
+      \def\cookie@ca@rowgap{.85em}%
+    \fi
+    \cookie@closingauthorgrid@step{1}%
+    \par
+  \fi
+}
+
 
 % Full-canvas background images.  The global command applies to subsequent
 % frames; frame keys override it locally.  A dark or light translucent wash
@@ -810,15 +987,25 @@
   }%
 }
 
+\newsavebox{\cookie@footauthorbox}
+\newdimen\cookie@footauthorminwd
+\cookie@footauthorminwd=.135\paperwidth
+
 \setbeamertemplate{footline}{%
   \leavevmode\vbox{%
     \ifdefstring{\cookie@progressbar}{foot}{\hbox{\cookie@progressrule{\paperwidth}}}{}%
     \hbox{%
-      \begin{beamercolorbox}[wd=.18\paperwidth,ht=2.7ex,dp=1.15ex,leftskip=.045\paperwidth]{footline}%
-        \usebeamerfont{footline}\insertshortauthor
-      \end{beamercolorbox}%
-      \begin{beamercolorbox}[wd=.64\paperwidth,ht=2.7ex,dp=1.15ex,leftskip=.012\paperwidth,rightskip=.012\paperwidth]{footline}%
-        \usebeamerfont{footline}\insertshorttitle%
+      \begin{beamercolorbox}[wd=.82\paperwidth,ht=2.7ex,dp=1.15ex,leftskip=.045\paperwidth,rightskip=.012\paperwidth]{footline}%
+        \usebeamerfont{footline}%
+        \sbox{\cookie@footauthorbox}{\cookie@footlineauthor}%
+        \ifdim\wd\cookie@footauthorbox>0pt\relax
+          \ifdim\wd\cookie@footauthorbox<\cookie@footauthorminwd
+            \makebox[\cookie@footauthorminwd][l]{\usebox{\cookie@footauthorbox}}\hspace{.012\paperwidth}%
+          \else
+            \usebox{\cookie@footauthorbox}\hspace{.024\paperwidth}%
+          \fi
+        \fi
+        \insertshorttitle%
         \ifx\insertsectionhead\@empty\else\hfill\cookie@footersection{\insertsectionhead}\fi%
       \end{beamercolorbox}%
       \begin{beamercolorbox}[
@@ -894,18 +1081,22 @@
 \setbeamertemplate{title page}{%
   \cookie@drawtitleart
   \vspace*{.055\paperheight}%
-  \begin{minipage}[t]{.58\paperwidth}
+  \begin{minipage}[t][.83\paperheight][t]{.58\paperwidth}
     \raggedright
     \ifdefempty{\insertcookietagline}{}{\cookiekicker{\insertcookietagline}\par\vspace{.9em}}%
     {\usebeamerfont{title}\usebeamercolor[fg]{title}\cookie@format{\inserttitle}\par}%
     \ifx\@subtitle\@empty\else\vspace{.45em}{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}\fi%
     \vspace{1.05em}{\color{cookieAccent}\rule{.16\paperwidth}{1.4pt}}\par
-    \vspace{1.25em}
-    \ifx\@author\@empty\else\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par\fi%
-    \ifdefempty{\insertcookieemail}{}{\vspace{.18em}{\small\href{mailto:\insertcookieemail}{\insertcookieemail}\par}}%
-    \vspace{1.2em}
-    \ifx\@institute\@empty\else\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par\fi%
-    \ifdefempty{\insertcookieuni}{}{\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertcookieuni\par}%
+    \vspace{1.15em}
+    \ifnum\cookie@authorcount>0\relax
+      \cookie@rendertitleauthors
+    \else
+      \ifx\@author\@empty\else\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par\fi%
+      \ifdefempty{\insertcookieemail}{}{\vspace{.18em}{\small\href{mailto:\insertcookieemail}{\insertcookieemail}\par}}%
+      \vspace{1.2em}
+      \ifx\@institute\@empty\else\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par\fi%
+      \ifdefempty{\insertcookieuni}{}{\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertcookieuni\par}%
+    \fi
     \vfill
     \ifdefempty{\insertcookielocation}{}{\usebeamerfont{date}\usebeamercolor[fg]{date}\insertcookielocation\hspace{.55em}\textcolor{cookieLine}{/}\hspace{.55em}}%
     \ifx\@date\@empty\else\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\fi%
@@ -928,9 +1119,9 @@
       \draw[cookieAccent,line width=1.2pt]
         ($(current page.west)+(.087\paperwidth,-.120\paperheight)$)
         -- ($(current page.west)+(.177\paperwidth,-.120\paperheight)$);
-      \node[anchor=north west,inner sep=0pt,text width=.62\paperwidth]
-        at ($(current page.west)+(.300\paperwidth,.235\paperheight)$)
-        {\begin{minipage}[t]{.62\paperwidth}
+      \node[anchor=west,inner sep=0pt,text width=.58\paperwidth]
+        at ($(current page.west)+(.360\paperwidth,0)$)
+        {\begin{minipage}[c]{.58\paperwidth}
           \cookie@agendatoc[#1]%
         \end{minipage}};
     \end{tikzpicture}%
@@ -1015,14 +1206,18 @@
     \begin{tikzpicture}[remember picture,overlay]
       \fill[cookieAccent]
         (current page.south west) rectangle ($(current page.north west)+(.012\paperwidth,0)$);
-      \node[anchor=west,text=cookieAccent,font=\fontsize{46}{46}\selectfont\bfseries]
-        at ($(current page.west)+(.07\paperwidth,.12\paperheight)$) {\insertsectionnumber};
-      \node[anchor=west,text width=.70\paperwidth,align=left]
+      \node[anchor=west,inner sep=0pt,text width=.72\paperwidth,align=left]
         at ($(current page.west)+(.07\paperwidth,-.01\paperheight)$)
-        {{\usebeamerfont{section title}\usebeamercolor[fg]{section title}\cookie@format{\insertsectionhead}}};
-      \ifdefstring{\cookie@sectionpage}{progressbar}{%
-        \node[anchor=west] at ($(current page.west)+(.07\paperwidth,-.20\paperheight)$) {\cookie@sectionprogress};
-      }{}%
+        {\begin{minipage}[c]{.72\paperwidth}
+          \raggedright
+          {\color{cookieAccent}\fontsize{46}{46}\selectfont\bfseries\insertsectionnumber\par}%
+          \vspace{.45em}%
+          {\usebeamerfont{section title}\usebeamercolor[fg]{section title}\cookie@format{\insertsectionhead}\par}%
+          \ifdefstring{\cookie@sectionpage}{progressbar}{%
+            \vspace{2.0em}%
+            \noindent\cookie@sectionprogress
+          }{}%
+        \end{minipage}};
       \fill[cookieAccent] ($(current page.east)+(-.095\paperwidth,.24\paperheight)$) circle[radius=.014\paperheight];
       \fill[cookieAccent,opacity=.45] ($(current page.east)+(-.072\paperwidth,.18\paperheight)$) circle[radius=.008\paperheight];
     \end{tikzpicture}
@@ -1036,27 +1231,25 @@
       \fill[cookieAccent]
         (current page.south west) rectangle ($(current page.north west)+(.012\paperwidth,0)$);
 
-      \node[anchor=west,text=cookieAccent,font=\fontsize{7.5}{9}\selectfont\bfseries]
-        at ($(current page.west)+(.085\paperwidth,.145\paperheight)$)
-        {SECTION~\insertsectionnumber\hspace{.65em}\textcolor{cookieLine}{/}\hspace{.65em}\MakeUppercase{\insertsectionhead}};
-
-      \node[anchor=west,text width=.58\paperwidth,align=left]
-        at ($(current page.west)+(.085\paperwidth,.005\paperheight)$)
-        {{\usebeamerfont{subsection title}\usebeamercolor[fg]{subsection title}%
-          \cookie@format{\insertsubsectionhead}}};
-
-      \ifdefstring{\cookie@subsectionpage}{progressbar}{%
-        % Here the local progress bar is also the underline.
-        \node[anchor=west] at ($(current page.west)+(.085\paperwidth,-.205\paperheight)$)
-          {\cookie@subsectionprogress};
-        \node[anchor=west,text=cookieMuted,font=\fontsize{6.8}{8}\selectfont\bfseries]
-          at ($(current page.west)+(.405\paperwidth,-.205\paperheight)$)
-          {\insertsubsectionnumber\,/\,\cookie@subsectiontotal};
-      }{%
-        \draw[cookieAccent,line width=1.4pt]
-          ($(current page.west)+(.085\paperwidth,-.145\paperheight)$)
-          -- ($(current page.west)+(.185\paperwidth,-.145\paperheight)$);
-      }%
+      \node[anchor=west,inner sep=0pt,text width=.62\paperwidth,align=left]
+        at ($(current page.west)+(.085\paperwidth,-.01\paperheight)$)
+        {\begin{minipage}[c]{.62\paperwidth}
+          \raggedright
+          {\color{cookieAccent}\fontsize{7.5}{9}\selectfont\bfseries
+            SECTION~\insertsectionnumber\hspace{.65em}\textcolor{cookieLine}{/}\hspace{.65em}\MakeUppercase{\insertsectionhead}\par}%
+          \vspace{1.2em}%
+          {\usebeamerfont{subsection title}\usebeamercolor[fg]{subsection title}%
+            \cookie@format{\insertsubsectionhead}\par}%
+          \ifdefstring{\cookie@subsectionpage}{progressbar}{%
+            % Here the local progress bar is also the underline.
+            \vspace{2.0em}%
+            \noindent\raisebox{.25ex}{\cookie@subsectionprogress}\hspace{1.2em}%
+            {\color{cookieMuted}\fontsize{6.8}{8}\selectfont\bfseries\insertsubsectionnumber\,/\,\cookie@subsectiontotal}%
+          }{%
+            \vspace{1.6em}%
+            \noindent\textcolor{cookieAccent}{\rule{.10\paperwidth}{1.4pt}}%
+          }%
+        \end{minipage}};
 
       \node[anchor=east,text=cookieAccent!12,font=\fontsize{58}{58}\selectfont\bfseries]
         at ($(current page.east)+(-.070\paperwidth,.225\paperheight)$)
@@ -1312,10 +1505,14 @@
       \vspace{.55em}
       {\Large\mdseries\insertcookieclosingtext\par}
       \vspace{1.15em}
-      {\small\mdseries
-        \ifx\@author\@empty\else\insertauthor\fi%
-        \ifdefempty{\insertcookieemail}{}{\par\vspace{.22em}\href{mailto:\insertcookieemail}{\insertcookieemail}}%
-      }
+      \ifnum\cookie@authorcount>0\relax
+        \cookie@renderclosingauthors
+      \else
+        {\small\mdseries
+          \ifx\@author\@empty\else\insertauthor\fi%
+          \ifdefempty{\insertcookieemail}{}{\par\vspace{.22em}\href{mailto:\insertcookieemail}{\insertcookieemail}}%
+        }
+      \fi
     \end{minipage}%
     \hfill
     \begin{minipage}[c]{.25\paperwidth}
