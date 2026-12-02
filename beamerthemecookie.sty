@@ -151,84 +151,9 @@
 \ProcessPgfPackageOptions{/cookie}
 
 % -----------------------------------------------------------------------------
-% Fonts: no bundled font files; use installed system fonts with safe fallbacks.
+% Fonts: centralized in beamerfontthemecookie.sty
 % -----------------------------------------------------------------------------
-\newcommand{\cookie@setuplibertinusmath}{%
-  \ifPDFTeX
-    \PackageWarning{beamerthemecookie}{Libertinus Math requires LuaLaTeX or XeLaTeX; using Beamer's default math fonts}%
-  \else
-    \IfFileExists{unicode-math.sty}{%
-      \RequirePackage{fontspec}%
-      \RequirePackage{unicode-math}%
-      \usefonttheme{professionalfonts}%
-      \IfFileExists{LibertinusMath-Regular.otf}{%
-        \setmathfont{LibertinusMath-Regular.otf}[BoldFont=LibertinusMath-Regular.otf]%
-      }{%
-        \IfFontExistsTF{Libertinus Math}{%
-          \setmathfont{Libertinus Math}%
-        }{%
-          \PackageWarning{beamerthemecookie}{Libertinus Math not found; using unicode-math's default math font}%
-        }%
-      }%
-    }{%
-      \PackageWarning{beamerthemecookie}{unicode-math.sty not found; using Beamer's default math fonts}%
-    }%
-  \fi
-}
-
-\newcommand{\cookie@setupmathfonts}{%
-  \ifdefstring{\cookie@mathfonts}{libertinus}{%
-    \cookie@setuplibertinusmath
-  }{}%
-}
-\cookie@setupmathfonts
-
-\newcommand{\cookie@setupfonts}{%
-  \ifdefstring{\cookie@fonts}{auto}{%
-    \ifPDFTeX
-      \RequirePackage[T1]{fontenc}%
-      \IfFileExists{FiraSans.sty}{\RequirePackage[sfdefault]{FiraSans}}{\RequirePackage{lmodern}}%
-    \else
-      \RequirePackage{fontspec}%
-      \defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}%
-      \IfFileExists{NotoSans-Regular.ttf}{%
-        \setmainfont{NotoSans-Regular.ttf}[
-          BoldFont=NotoSans-Bold.ttf,
-          ItalicFont=NotoSans-Italic.ttf,
-          BoldItalicFont=NotoSans-BoldItalic.ttf
-        ]%
-        \setsansfont{NotoSans-Regular.ttf}[
-          BoldFont=NotoSans-Bold.ttf,
-          ItalicFont=NotoSans-Italic.ttf,
-          BoldItalicFont=NotoSans-BoldItalic.ttf
-        ]%
-      }{%
-        \IfFontExistsTF{Noto Sans}{%
-          \setmainfont{Noto Sans}%
-          \setsansfont{Noto Sans}%
-        }{%
-          \IfFontExistsTF{TeX Gyre Heros}{\setmainfont{TeX Gyre Heros}\setsansfont{TeX Gyre Heros}}{}%
-        }%
-      }%
-      \IfFileExists{NotoSansMono-Regular.ttf}{%
-        \setmonofont{NotoSansMono-Regular.ttf}[
-          Scale=0.90,
-          BoldFont=NotoSansMono-Bold.ttf,
-          ItalicFont=NotoSansMono-Regular.ttf,
-          BoldItalicFont=NotoSansMono-Bold.ttf
-        ]%
-      }{%
-        \IfFontExistsTF{Noto Sans Mono}{%
-          \setmonofont{Noto Sans Mono}[Scale=0.90]%
-        }{%
-          \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.90]}{}%
-        }%
-      }%
-    \fi
-    \renewcommand{\familydefault}{\sfdefault}%
-  }{}%
-}
-\cookie@setupfonts
+\usefonttheme{cookie}
 
 % -----------------------------------------------------------------------------
 % Formatting helpers
@@ -425,16 +350,16 @@
 
 \newcommand{\cookie@titleauthorcard}[4]{%
   \raggedright
-  {\usebeamercolor[fg]{author}#2\csuse{cookie@author@name@#1}\par}%
+  {\usebeamercolor[fg]{author}\usebeamerfont{#2}\csuse{cookie@author@name@#1}\par}%
   \ifcsvoid{cookie@author@email@#1}{}{%
     \vspace{.12em}%
-    {\usebeamercolor[fg]{author}#3\mdseries
+    {\usebeamercolor[fg]{author}\usebeamerfont{#3}%
       \letcs\cookie@tmp@email{cookie@author@email@#1}%
       \expandafter\cookie@mailto\expandafter{\cookie@tmp@email}\par}%
   }%
   \ifcsvoid{cookie@author@inst@#1}{}{%
     \vspace{.14em}%
-    {\usebeamercolor[fg]{institute}#4\mdseries\csuse{cookie@author@inst@#1}\par}%
+    {\usebeamercolor[fg]{institute}\usebeamerfont{#4}\csuse{cookie@author@inst@#1}\par}%
   }%
 }
 
@@ -446,7 +371,7 @@
     \else
       \hfill
     \fi
-    \begin{minipage}[t]{.475\linewidth}
+    \begin{minipage}[t]{.485\linewidth}
       \cookie@titleauthorcard{#1}{\cookie@ta@namefont}{\cookie@ta@emailfont}{\cookie@ta@instfont}%
     \end{minipage}%
     \expandafter\cookie@titleauthorgrid@step\expandafter{\the\numexpr#1+1\relax}%
@@ -455,27 +380,27 @@
 
 \newcommand{\cookie@rendertitleauthors}{%
   \ifnum\cookie@authorcount=1\relax
-    \begin{minipage}[t]{.51\paperwidth}
-      \cookie@titleauthorcard{1}{\usebeamerfont{author}}{\small}{\usebeamerfont{institute}}%
+    \begin{minipage}[t]{.53\paperwidth}
+      \cookie@titleauthorcard{1}{cookie title author 1 name}{cookie title author 1 email}{cookie title author 1 institute}%
     \end{minipage}\par
   \else
     \ifnum\cookie@authorcount>4\relax
-      \def\cookie@ta@namefont{\fontsize{8.2}{9.8}\selectfont\bfseries}%
-      \def\cookie@ta@emailfont{\fontsize{6.6}{8.0}\selectfont}%
-      \def\cookie@ta@instfont{\fontsize{6.8}{8.2}\selectfont}%
+      \def\cookie@ta@namefont{cookie title author 5 name}%
+      \def\cookie@ta@emailfont{cookie title author 5 email}%
+      \def\cookie@ta@instfont{cookie title author 5 institute}%
       \def\cookie@ta@rowgap{.48em}%
     \else\ifnum\cookie@authorcount>2\relax
-      \def\cookie@ta@namefont{\fontsize{9.0}{10.8}\selectfont\bfseries}%
-      \def\cookie@ta@emailfont{\fontsize{7.2}{8.8}\selectfont}%
-      \def\cookie@ta@instfont{\fontsize{7.5}{9.0}\selectfont}%
+      \def\cookie@ta@namefont{cookie title author 4 name}%
+      \def\cookie@ta@emailfont{cookie title author 4 email}%
+      \def\cookie@ta@instfont{cookie title author 4 institute}%
       \def\cookie@ta@rowgap{.68em}%
     \else
-      \def\cookie@ta@namefont{\fontsize{9.6}{11.4}\selectfont\bfseries}%
-      \def\cookie@ta@emailfont{\fontsize{7.6}{9.2}\selectfont}%
-      \def\cookie@ta@instfont{\fontsize{7.9}{9.5}\selectfont}%
+      \def\cookie@ta@namefont{cookie title author 2 name}%
+      \def\cookie@ta@emailfont{cookie title author 2 email}%
+      \def\cookie@ta@instfont{cookie title author 2 institute}%
       \def\cookie@ta@rowgap{.80em}%
     \fi\fi
-    \begin{minipage}[t]{.51\paperwidth}
+    \begin{minipage}[t]{.53\paperwidth}
       \cookie@titleauthorgrid@step{1}%
       \par
     \end{minipage}\par
@@ -484,16 +409,16 @@
 
 \newcommand{\cookie@closingauthorcard}[4]{%
   \raggedright
-  {\color{white}#2\csuse{cookie@author@name@#1}\par}%
+  {\color{white}\usebeamerfont{#2}\csuse{cookie@author@name@#1}\par}%
   \ifcsvoid{cookie@author@email@#1}{}{%
     \vspace{.12em}%
-    {\color{white!92!cookieAccent}#3\mdseries
+    {\color{white!92!cookieAccent}\usebeamerfont{#3}%
       \letcs\cookie@tmp@email{cookie@author@email@#1}%
       \expandafter\cookie@mailto@light\expandafter{\cookie@tmp@email}\par}%
   }%
   \ifcsvoid{cookie@author@inst@#1}{}{%
     \vspace{.14em}%
-    {\color{white!76!cookieAccent}#4\mdseries\csuse{cookie@author@inst@#1}\par}%
+    {\color{white!76!cookieAccent}\usebeamerfont{#4}\csuse{cookie@author@inst@#1}\par}%
   }%
 }
 
@@ -505,7 +430,7 @@
     \else
       \hfill
     \fi
-    \begin{minipage}[t]{.475\linewidth}
+    \begin{minipage}[t]{.485\linewidth}
       \cookie@closingauthorcard{#1}{\cookie@ca@namefont}{\cookie@ca@emailfont}{\cookie@ca@instfont}%
     \end{minipage}%
     \expandafter\cookie@closingauthorgrid@step\expandafter{\the\numexpr#1+1\relax}%
@@ -514,19 +439,24 @@
 
 \newcommand{\cookie@renderclosingauthors}{%
   \ifnum\cookie@authorcount=1\relax
-    \cookie@closingauthorcard{1}{\normalsize\bfseries}{\small}{\footnotesize}%
+    \cookie@closingauthorcard{1}{cookie closing author 1 name}{cookie closing author 1 email}{cookie closing author 1 institute}%
   \else
     \ifnum\cookie@authorcount>4\relax
-      \def\cookie@ca@namefont{\fontsize{8.5}{10.2}\selectfont\bfseries}%
-      \def\cookie@ca@emailfont{\fontsize{7.0}{8.5}\selectfont}%
-      \def\cookie@ca@instfont{\fontsize{7.0}{8.5}\selectfont}%
+      \def\cookie@ca@namefont{cookie closing author 5 name}%
+      \def\cookie@ca@emailfont{cookie closing author 5 email}%
+      \def\cookie@ca@instfont{cookie closing author 5 institute}%
       \def\cookie@ca@rowgap{.60em}%
+    \else\ifnum\cookie@authorcount>2\relax
+      \def\cookie@ca@namefont{cookie closing author 4 name}%
+      \def\cookie@ca@emailfont{cookie closing author 4 email}%
+      \def\cookie@ca@instfont{cookie closing author 4 institute}%
+      \def\cookie@ca@rowgap{.75em}%
     \else
-      \def\cookie@ca@namefont{\fontsize{9.5}{11.2}\selectfont\bfseries}%
-      \def\cookie@ca@emailfont{\fontsize{7.8}{9.4}\selectfont}%
-      \def\cookie@ca@instfont{\fontsize{7.6}{9.2}\selectfont}%
+      \def\cookie@ca@namefont{cookie closing author 2 name}%
+      \def\cookie@ca@emailfont{cookie closing author 2 email}%
+      \def\cookie@ca@instfont{cookie closing author 2 institute}%
       \def\cookie@ca@rowgap{.85em}%
-    \fi
+    \fi\fi
     \cookie@closingauthorgrid@step{1}%
     \par
   \fi
@@ -686,29 +616,8 @@
 }
 
 % -----------------------------------------------------------------------------
-% Fonts and spacing
+% Spacing (font definitions live in beamerfontthemecookie.sty)
 % -----------------------------------------------------------------------------
-\setbeamerfont{normal text}{size=\fontsize{11.8}{14.4}}
-\setbeamerfont{title}{size=\fontsize{27}{31},series=\bfseries}
-\setbeamerfont{subtitle}{size=\fontsize{11.4}{15}}
-\setbeamerfont{author}{size=\normalsize,series=\bfseries}
-\setbeamerfont{institute}{size=\small}
-\setbeamerfont{date}{size=\small}
-\setbeamerfont{frametitle}{size=\fontsize{17}{20},series=\bfseries}
-\setbeamerfont{framesubtitle}{size=\fontsize{9.5}{12}}
-\setbeamerfont{number rail}{size=\fontsize{17}{20},series=\bfseries}
-\setbeamerfont{section title}{size=\fontsize{27}{31},series=\bfseries}
-\setbeamerfont{subsection title}{size=\fontsize{22}{26},series=\bfseries}
-\setbeamerfont{standout}{size=\fontsize{29}{34},series=\bfseries}
-\setbeamerfont{footline}{size=\fontsize{6.8}{8}}
-\setbeamerfont{footline number}{size=\fontsize{7.2}{8.4},series=\bfseries}
-\setbeamerfont{block title}{series=\bfseries}
-\setbeamerfont{caption}{size=\scriptsize}
-\setbeamerfont{cookie kicker}{size=\fontsize{7.5}{9},series=\bfseries}
-\setbeamerfont{cookie quote}{size=\fontsize{16}{21},shape=\itshape}
-\setbeamerfont{cookie quote author}{size=\small,series=\bfseries}
-\setbeamerfont{note page}{size=\small}
-
 \setbeamersize{text margin left=.070\paperwidth,text margin right=.055\paperwidth}
 \setbeamersize{description width=.7cm}
 
@@ -883,22 +792,22 @@
   \begingroup
     \setbeamertemplate{section in toc}{%
       \par\vspace{.08em}%
-      {\fontsize{9.3}{11}\selectfont\bfseries\raggedright
+      {\usebeamerfont{cookie agenda section}\raggedright
         \hyphenpenalty=10000\exhyphenpenalty=10000
         \noindent\hangindent=3.05em\hangafter=1%
         \makebox[2.18em][r]{%
-          \raisebox{-.18ex}{\textcolor{cookieAccent}{\fontsize{12}{13.2}\selectfont\bfseries\inserttocsectionnumber}}%
+          \raisebox{-.18ex}{\textcolor{cookieAccent}{\usebeamerfont{cookie agenda section number}\inserttocsectionnumber}}%
         }%
         \hspace{.75em}%
         \textcolor{cookieInk}{\strut\inserttocsection\strut}\par}%
       \par\vspace{.08em}%
     }%
     \setbeamertemplate{subsection in toc}{%
-      {\fontsize{8.3}{10}\selectfont
+      {\usebeamerfont{cookie agenda subsection}%
         \noindent\hspace*{4.10em}%
         \hangindent=7.97em\hangafter=1%
         \makebox[3.05em][r]{%
-          \textcolor{cookieMuted}{\fontsize{7.7}{9}\selectfont\bfseries
+          \textcolor{cookieMuted}{\usebeamerfont{cookie agenda subsection number}%
             \inserttocsectionnumber.\inserttocsubsectionnumber}%
         }%
         \hspace{.82em}%
@@ -1033,7 +942,7 @@
   \vspace*{.045\paperheight}%
   \begin{minipage}[t]{.61\paperwidth}
     \cookiekicker{Speaker notes}\par\vspace{.55em}
-    {\fontsize{18}{22}\selectfont\bfseries\insertshortframetitle\par}%
+    {\usebeamerfont{cookie note title}\insertshortframetitle\par}%
     \vspace{.35em}
     {\footnotesize\color{cookieMuted}%
       \insertsectionhead%
@@ -1110,11 +1019,11 @@
         (current page.south west) rectangle ($(current page.north west)+(.060\paperwidth,0)$);
       \fill[cookieAccent]
         (current page.south west) rectangle ($(current page.north west)+(.012\paperwidth,0)$);
-      \node[anchor=east,text=cookieAccent!7,font=\fontsize{86}{86}\selectfont\bfseries]
+      \node[anchor=east,text=cookieAccent!7,font=\usebeamerfont{cookie agenda watermark}]
         at ($(current page.east)+(-.060\paperwidth,-.185\paperheight)$) {UFPA};
-      \node[anchor=west,text=cookieAccent,font=\fontsize{7.5}{9}\selectfont\bfseries]
+      \node[anchor=west,text=cookieAccent,font=\usebeamerfont{cookie agenda kicker}]
         at ($(current page.west)+(.087\paperwidth,.145\paperheight)$) {ROADMAP};
-      \node[anchor=west,text=cookieInk,font=\fontsize{31}{35}\selectfont\bfseries]
+      \node[anchor=west,text=cookieInk,font=\usebeamerfont{cookie agenda title}]
         at ($(current page.west)+(.087\paperwidth,.005\paperheight)$) {Agenda};
       \draw[cookieAccent,line width=1.2pt]
         ($(current page.west)+(.087\paperwidth,-.120\paperheight)$)
@@ -1210,7 +1119,7 @@
         at ($(current page.west)+(.07\paperwidth,-.01\paperheight)$)
         {\begin{minipage}[c]{.72\paperwidth}
           \raggedright
-          {\color{cookieAccent}\fontsize{46}{46}\selectfont\bfseries\insertsectionnumber\par}%
+          {\color{cookieAccent}\usebeamerfont{cookie section number}\insertsectionnumber\par}%
           \vspace{.45em}%
           {\usebeamerfont{section title}\usebeamercolor[fg]{section title}\cookie@format{\insertsectionhead}\par}%
           \ifdefstring{\cookie@sectionpage}{progressbar}{%
@@ -1235,7 +1144,7 @@
         at ($(current page.west)+(.085\paperwidth,-.01\paperheight)$)
         {\begin{minipage}[c]{.62\paperwidth}
           \raggedright
-          {\color{cookieAccent}\fontsize{7.5}{9}\selectfont\bfseries
+          {\color{cookieAccent}\usebeamerfont{cookie subsection kicker}%
             SECTION~\insertsectionnumber\hspace{.65em}\textcolor{cookieLine}{/}\hspace{.65em}\MakeUppercase{\insertsectionhead}\par}%
           \vspace{1.2em}%
           {\usebeamerfont{subsection title}\usebeamercolor[fg]{subsection title}%
@@ -1244,14 +1153,14 @@
             % Here the local progress bar is also the underline.
             \vspace{2.0em}%
             \noindent\raisebox{.25ex}{\cookie@subsectionprogress}\hspace{1.2em}%
-            {\color{cookieMuted}\fontsize{6.8}{8}\selectfont\bfseries\insertsubsectionnumber\,/\,\cookie@subsectiontotal}%
+            {\color{cookieMuted}\usebeamerfont{cookie subsection counter}\insertsubsectionnumber\,/\,\cookie@subsectiontotal}%
           }{%
             \vspace{1.6em}%
             \noindent\textcolor{cookieAccent}{\rule{.10\paperwidth}{1.4pt}}%
           }%
         \end{minipage}};
 
-      \node[anchor=east,text=cookieAccent!12,font=\fontsize{58}{58}\selectfont\bfseries]
+      \node[anchor=east,text=cookieAccent!12,font=\usebeamerfont{cookie subsection watermark}]
         at ($(current page.east)+(-.070\paperwidth,.225\paperheight)$)
         {\insertsectionnumber.\insertsubsectionnumber};
     \end{tikzpicture}
@@ -1529,7 +1438,7 @@
           {\small\ttfamily\url{\insertcookieclosingqr}}%
         \fi
         \par\vspace{.45em}
-        {\fontsize{7.2}{9}\selectfont\mdseries\insertcookieclosingqrlabel\par}%
+        {\usebeamerfont{cookie closing qr label}\insertcookieclosingqrlabel\par}%
         \vspace{.45em}
         \cookiepenguin[scale=.36]
       }%
@@ -1548,7 +1457,7 @@
 \newcommand{\cookie@setuplistingstyle}{%
   \@ifpackageloaded{listings}{%
     \lstdefinestyle{cookiebase}{
-      basicstyle=\ttfamily\small,
+      basicstyle=\usebeamerfont{cookie listing},
       numbers=none,
       breaklines=true,
       breakatwhitespace=false,
