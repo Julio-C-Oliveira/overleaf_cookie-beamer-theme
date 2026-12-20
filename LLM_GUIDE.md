@@ -120,6 +120,10 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 % \cookieagendawatermark{UFPA}             % pass {} to hide watermark
 % \cookiesectionlabel{SEÇÃO}               % pt: SEÇÃO | en: SECTION
 % \cookienoteslabel{Notas do apresentador} % pt: Notas do apresentador | en: Speaker notes
+% \cookienotescriptlabel{Roteiro de fala}  % pt: Roteiro de fala | en: Speaking script
+% \cookienotehintlabel{Observações}        % pt: Observações | en: Notes & cues
+% \cookiealgoname{Algoritmo}               % pt: Algoritmo | en: Algorithm
+% \cookiealgolistname{Lista de Algoritmos} % pt: Lista de Algoritmos | en: List of Algorithms
 % \cookiealgoinput{Entrada}                % pt: Entrada | en: Input
 % \cookiealgooutput{Saída}                 % pt: Saída | en: Output
 ```
@@ -182,8 +186,17 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 \end{frame}
 ```
 
-### 5.3 Side-by-Side Comparison (`cookiecard` — Center Narrative — `cookiecard`)
-*(`cookiecard` sets `halign=flush left` by default to prevent stretched justification inside narrow columns; pass `halign=center` or `\centering` when centering media.)*
+### 5.3 Side-by-Side Comparison (`cookiecard` — Center Narrative — `cookiecard`) & KPI Cards
+*(`cookiecard` sets `halign=flush left` by default to prevent stretched justification inside narrow columns; pass `halign=center` or `\centering` when centering media. For compact quantitative highlights, use `\cookiekpi[<color>]{<kicker>}{<value>}{<caption>}` where `<color>` defaults to `cookieAccent` and `<caption>` may be `{}`.)*
+
+```latex
+% Quantitative KPI strip (3 equal columns)
+\begin{columns}[T,onlytextwidth]
+  \column{.31\textwidth} \cookiekpi{Throughput}{1.42\,M/s}{Peak sustained ingestion}
+  \column{.31\textwidth} \cookiekpi[cookieExample]{Reduction}{-42\%}{vs. centralized baseline}
+  \column{.31\textwidth} \cookiekpi[cookieWarm]{P99 latency}{18.4\,ms}{Under bursty load}
+\end{columns}
+```
 ```latex
 \begin{frame}{Tradeoff comparison}
   \begin{columns}[T,onlytextwidth]
@@ -407,7 +420,7 @@ void square4(float *x) {
 \end{frame}
 ```
 - Standalone listings: `\lstset{style=cookie}` (framed, tinted) or `style=cookiebare` (frameless).
-- Algorithms (`algorithm2e` pre-configured with `ruled`, `vlined`, `linesnumbered`, `\KwIn`/`\KwOut` localized via `lang=pt|en` (`Entrada`/`Saída` vs `Input`/`Output`, overridable via `\cookiealgoinput`/`\cookiealgooutput`), themed keywords/comments/line numbers):
+- Algorithms (`algorithm2e` pre-configured with `ruled`, `vlined`, `linesnumbered`, localized caption name (`Algoritmo` vs `Algorithm` via `\cookiealgoname`/`\cookiealgolistname`) and `\KwIn`/`\KwOut` (`Entrada`/`Saída` vs `Input`/`Output` via `\cookiealgoinput`/`\cookiealgooutput`), keeping pseudocode keywords in English, with themed keywords/comments/line numbers):
 
 ```latex
 \begin{frame}{Algorithm example}{Readable line numbers and inline comments}
@@ -430,9 +443,14 @@ void square4(float *x) {
 
 ```latex
 % Speaker notes inside any frame (switch notes=second|show|only in \usetheme)
+% Use optional \cookienotescript[<heading>]{...} and \cookienotehint[<heading>]{...}
+% for structured speaking scripts vs. timing/Q&A cues (compact ~8pt body, bilingual defaults).
 \begin{frame}{Results summary}
   Audience content here.
-  \note{\begin{itemize}\item Emphasize ablation row 3.\end{itemize}}
+  \note{
+    \cookienotescript{Walk through the ablation table before stating the gain.}
+    \cookienotehint{Spend 45s here; emphasize row 3 if asked about overhead.}
+  }
 \end{frame}
 
 % Citations (BibLaTeX + Biber configured in sections/00-definitions.tex)
@@ -468,8 +486,10 @@ Edit defaults in `theme/fonttheme.sty` or override per deck in `sections/00-defi
 | Area | Token (`\setbeamerfont{...}`) | Default Size / Weight |
 |---|---|---|
 | **Content** | `normal text` / `frametitle` / `framesubtitle` / `number rail` | `11.8/14.4` · `17/20 bold` · `9.5/12` · `17/20 bold` |
-| **Content** | `cookie kicker` / `cookie quote` / `cookie quote author` / `cookie listing` | `7.5/9 bold` · `16/21 italic` · `\small bold` · `\ttfamily\small` |
+| **Content** | `cookie kicker` / `cookie badge` / `cookie kpi {value,label}` | `7.5/9 bold` · `\scriptsize bold` · `14/17 bold` · `7.5/9.5` |
+| **Content** | `cookie quote` / `cookie quote author` / `cookie listing` | `16/21 italic` · `\small bold` · `\ttfamily\small` |
 | **Content** | `note page` / `cookie note {kicker,title,meta}` | `\small` · `6/7.5 bold` · `11/13 bold` · `8/9.5` |
+| **Content** | `cookie note section {kicker,body}` | `6/7.5 bold` · `8/10.2` |
 | **Content** | `caption` / `block title` | `\scriptsize` · `bold` |
 | **Title Page** | `title` / `subtitle` / `date` | `27/31 bold` · `11.4/15` · `\small` |
 | **Title Authors** | `cookie title author 1 {name,email,institute}` | `11.5/13.5 bold` · `9.5/11.5` · `9.5/11.5` |
@@ -481,7 +501,7 @@ Edit defaults in `theme/fonttheme.sty` or override per deck in `sections/00-defi
 | **Dividers** | `section title` / `cookie section number` | `27/31 bold` · `46/46 bold` |
 | **Dividers** | `subsection title` / `cookie subsection {kicker,counter,watermark}` | `22/26 bold` · `7.5/9 bold` · `6.8/8 bold` · `58/58 bold` |
 | **Footline** | `footline` / `footline number` | `6.8/8` · `7.2/8.4 bold` |
-| **Closing** | `standout` / `cookie closing qr label` | `29/34 bold` · `7.2/9` |
+| **Closing** | `standout` / `cookie closing text` / `cookie closing qr label` | `29/34 bold` · `\Large` · `7.2/9` |
 | **Closing Authors** | `cookie closing author {1,2,4,5} {name,email,institute}` | Mirrors Title Authors (`11.5` → `11` → `10` → `9pt` names) |
 
 ---
@@ -491,7 +511,7 @@ Edit defaults in `theme/fonttheme.sty` or override per deck in `sections/00-defi
 ### Where to Customize Theme Internals
 - **Change font sizes or families:** `theme/fonttheme.sty`.
 - **Change brand palette or dark mode colors:** `theme/colortheme.sty`.
-- **Change built-in language or labels (Agenda kicker/title/watermark, section divider, notes kicker, algorithm `\KwIn`/`\KwOut`, closing defaults):** use `lang=pt|en` in `\usetheme` / `\cookieset` and/or `\cookieagendakicker`, `\cookieagendatitle`, `\cookieagendawatermark`, `\cookiesectionlabel`, `\cookienoteslabel`, `\cookiealgoinput`, `\cookiealgooutput` in `sections/00-definitions.tex`.
+- **Change built-in language or labels (Agenda kicker/title/watermark, section divider, notes kickers, algorithm caption/`\KwIn`/`\KwOut`, closing defaults):** use `lang=pt|en` in `\usetheme` / `\cookieset` and/or `\cookieagendakicker`, `\cookieagendatitle`, `\cookieagendawatermark`, `\cookiesectionlabel`, `\cookienoteslabel`, `\cookienotescriptlabel`, `\cookienotehintlabel`, `\cookiealgoname`, `\cookiealgolistname`, `\cookiealgoinput`, `\cookiealgooutput` in `sections/00-definitions.tex`.
 - **Change footline / header / progress bar geometry:** `theme/outertheme.sty`.
 - **Add new slide content:** edit `sections/01-*.tex` .. `10-references.tex` (imported by `demo.tex`); keep preamble config in `sections/00-definitions.tex`.
 

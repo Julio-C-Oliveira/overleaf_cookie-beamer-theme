@@ -22,7 +22,7 @@
   \end{columns}
 
   \vfill
-  \cookiebadge{single .sty} \hspace{.35em}
+  \cookiebadge{modular theme} \hspace{.35em}
   \cookiebadge{LuaLaTeX} \hspace{.35em}
   \cookiebadge{old-deck friendly}
 \end{frame}
@@ -100,6 +100,22 @@
         Cookie uses Beamer's normal \verb|\begin{block}{Title}| form.
       \end{block}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Metric cards (KPI)}{Compact highlights with optional accent color}
+  \begin{columns}[T,onlytextwidth]
+    \column{.31\textwidth}
+      \cookiekpi{Throughput}{1.42\,M/s}{Peak sustained ingestion across 8 nodes}
+    \column{.31\textwidth}
+      \cookiekpi[cookieExample]{Traffic reduction}{-42\%}{Compared against centralized baseline}
+    \column{.31\textwidth}
+      \cookiekpi[cookieWarm]{P99 latency}{18.4\,ms}{Measured under bursty workload}
+  \end{columns}
+
+  \vspace{.9em}
+  \small
+  Use \texttt{\textbackslash cookiekpi[<color>]\{kicker\}\{value\}\{caption\}} for quantitative
+  takeaways; omit the optional color for \texttt{cookieAccent} or leave the caption empty \texttt{\{\}}.
 \end{frame}
 
 \begin{frame}{Definitions, theorems, and proofs}
@@ -576,8 +592,8 @@ int main(int argc, char **argv) {
 The audience sees this.
 
 \note{
-  Remember why this slide matters.
-  Add timing, transitions, and questions here.
+  \cookienotescript{Remember why this slide matters.}
+  \cookienotehint{Budget 45s; pause before the question.}
 }
       \end{cookiecode}
 
@@ -596,8 +612,16 @@ The audience sees this.
   \end{columns}
 
   \note{
-    This note compiles even when the audience deck hides notes. Build with
-    \texttt{notes=second} to see the presenter page.
+    \cookienotescript{
+      This note compiles even when the audience deck hides notes. Build with
+      \texttt{notes=second} or \texttt{notes=show} to inspect the compact
+      presenter layout.
+    }
+    \cookienotehint{
+      Keep speaking cues separated from timing reminders and anticipated
+      questions. Pass an optional heading like \texttt{\textbackslash cookienotehint[Timing]\{...\}}
+      whenever needed.
+    }
   }
 \end{frame}
 

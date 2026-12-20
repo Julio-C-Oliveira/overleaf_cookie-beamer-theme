@@ -236,7 +236,27 @@
 % Página de notas (note page)
 % -----------------------------------------------------------------------------
 \newcommand{\insertcookienoteslabel}{\cookie@langtext{Notas do apresentador}{Speaker notes}}
+\newcommand{\insertcookienotescriptlabel}{\cookie@langtext{Roteiro de fala}{Speaking script}}
+\newcommand{\insertcookienotehintlabel}{\cookie@langtext{Observações}{Notes \& cues}}
 \newcommand{\cookienoteslabel}[1]{\gdef\insertcookienoteslabel{#1}}
+\newcommand{\cookienotescriptlabel}[1]{\gdef\insertcookienotescriptlabel{#1}}
+\newcommand{\cookienotehintlabel}[1]{\gdef\insertcookienotehintlabel{#1}}
+
+\newcommand{\cookienotescript}[2][]{%
+  \par
+  {\usebeamerfont{cookie note section kicker}\textcolor{cookieAccent}{%
+    \ifblank{#1}{\MakeUppercase{\insertcookienotescriptlabel}}{\MakeUppercase{#1}}}\par}%
+  \vspace{.15em}%
+  {\usebeamerfont{cookie note section body}\setlength{\parskip}{.30em}#2\par}%
+}
+
+\newcommand{\cookienotehint}[2][]{%
+  \par\vspace{.45em}%
+  {\usebeamerfont{cookie note section kicker}\textcolor{cookieWarm}{%
+    \ifblank{#1}{\MakeUppercase{\insertcookienotehintlabel}}{\MakeUppercase{#1}}}\par}%
+  \vspace{.15em}%
+  {\usebeamerfont{cookie note section body}\setlength{\parskip}{.30em}#2\par}%
+}
 
 \setbeamertemplate{note page}{%
   \begin{tikzpicture}[remember picture,overlay]

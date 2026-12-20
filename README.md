@@ -10,18 +10,22 @@ for technical slides.
 
 ## Quick start
 
-Cookie is a single `.sty` file. There is no package installer, scaffold, or
-Cookie-specific CLI; put the theme file beside the Beamer document that uses it.
-Download it directly:
+Cookie is a modular Beamer theme (`beamerthemecookie.sty` plus the `theme/`
+folder). There is no package installer, scaffold, or Cookie-specific CLI; clone
+the repository directly or copy `beamerthemecookie.sty` and `theme/` beside the
+Beamer document that uses it:
 
 ```sh
-curl -LO https://raw.githubusercontent.com/SeniorMars/dotfiles/main/latex_template/cookie-beamer/beamerthemecookie.sty
+git clone https://github.com/Julio-C-Oliveira/overleaf_cookie-beamer-theme.git my-talk
+cd my-talk
 ```
 
-If this repository is already cloned locally, copying the file works too:
+If this repository is already cloned locally, copying the entry point and
+`theme/` folder into another presentation works too:
 
 ```sh
-cp /path/to/dotfiles/latex_template/cookie-beamer/beamerthemecookie.sty .
+cp /path/to/overleaf_cookie-beamer-theme/beamerthemecookie.sty .
+cp -r /path/to/overleaf_cookie-beamer-theme/theme .
 ```
 
 Then write your deck:
@@ -108,6 +112,10 @@ overridden individually in the preamble:
 \cookieagendawatermark{UFPA}            % set empty {} to hide the watermark
 \cookiesectionlabel{SEÇÃO}              % default: SEÇÃO (pt) / SECTION (en)
 \cookienoteslabel{Notas do apresentador}% default: Notas do apresentador (pt) / Speaker notes (en)
+\cookienotescriptlabel{Roteiro de fala} % default: Roteiro de fala (pt) / Speaking script (en)
+\cookienotehintlabel{Observações}       % default: Observações (pt) / Notes & cues (en)
+\cookiealgoname{Algoritmo}              % default: Algoritmo (pt) / Algorithm (en)
+\cookiealgolistname{Lista de Algoritmos}% default: Lista de Algoritmos (pt) / List of Algorithms (en)
 \cookiealgoinput{Entrada}               % default: Entrada (pt) / Input (en)
 \cookiealgooutput{Saída}                % default: Saída (pt) / Output (en)
 ```
@@ -266,6 +274,15 @@ to avoid stretched word spacing in narrow cards):
 \end{cookiecard}
 ```
 
+For compact quantitative highlights (results, benchmarks, metrics), use
+`\cookiekpi[<color>]{<kicker>}{<value>}{<caption>}` (color defaults to
+`cookieAccent`; caption can be `{}`):
+
+```tex
+\cookiekpi{Throughput}{1.42\,M/s}{Peak sustained ingestion}
+\cookiekpi[cookieExample]{Reduction}{-42\%}{vs. centralized baseline}
+```
+
 A themed `listings` code card requires no shell escape:
 
 ```tex
@@ -398,14 +415,16 @@ with `\cookienoteslabel{...}`. Choose the output mode in the theme options:
   The audience sees this.
 
   \note{
-    \begin{itemize}
-      \item Open with the motivating question.
-      \item Spend 45 seconds here.
-      \item Transition to the implementation diagram.
-    \end{itemize}
+    \cookienotescript{Open with the motivating question and transition to the diagram.}
+    \cookienotehint{Spend 45 seconds here; anticipate questions on latency.}
   }
 \end{frame}
 ```
+
+`\cookienotescript[<heading>]{...}` and `\cookienotehint[<heading>]{...}` use
+compact dedicated typography (`cookie note section kicker` / `cookie note
+section body` in `theme/fonttheme.sty`) and adapt their default headings to
+`lang=pt|en`.
 
 `notes=show` emits note pages after slides, `notes=only` emits only note pages,
 and `notes=hide` creates the ordinary audience deck.
@@ -448,7 +467,7 @@ smiley QED when `tikzsymbols` is available.
 
 ## Moving from awesome-beamer
 
-1. Download or copy `beamerthemecookie.sty` into the project.
+1. Copy `beamerthemecookie.sty` and the `theme/` folder into the project.
 2. Remove the `awesome-beamer` and `smile` input-path/submodule setup.
 3. Replace the theme line.
 
