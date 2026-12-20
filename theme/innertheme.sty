@@ -18,10 +18,14 @@
 \newcommand{\insertcookietagline}{}
 \newcommand{\insertcookiebackground}{}
 \newcommand{\insertcookiebackgroundimage}{}
-\newcommand{\insertcookieclosingtitle}{Thank you}
-\newcommand{\insertcookieclosingtext}{Questions?}
+\newcommand{\insertcookieclosingtitle}{\cookie@langtext{Obrigado}{Thank you}}
+\newcommand{\insertcookieclosingtext}{\cookie@langtext{Perguntas?}{Questions?}}
 \newcommand{\insertcookieclosingqr}{}
-\newcommand{\insertcookieclosingqrlabel}{Scan for the slides}
+\newcommand{\insertcookieclosingqrlabel}{\cookie@langtext{Escaneie para os slides}{Scan for the slides}}
+\newcommand{\insertcookieagendakicker}{\cookie@langtext{ROTEIRO}{ROADMAP}}
+\newcommand{\insertcookieagendatitle}{\cookie@langtext{Agenda}{Agenda}}
+\newcommand{\insertcookieagendawatermark}{UFPA}
+\newcommand{\insertcookiesectionlabel}{\cookie@langtext{SEÇÃO}{SECTION}}
 
 \newcommand{\cookieemail}[1]{\gdef\insertcookieemail{#1}}
 \newcommand{\cookielocation}[1]{\gdef\insertcookielocation{#1}}
@@ -34,6 +38,10 @@
 \newcommand{\cookieclosingtext}[1]{\gdef\insertcookieclosingtext{#1}}
 \newcommand{\cookieclosingqr}[1]{\gdef\insertcookieclosingqr{#1}}
 \newcommand{\cookieclosingqrlabel}[1]{\gdef\insertcookieclosingqrlabel{#1}}
+\newcommand{\cookieagendakicker}[1]{\gdef\insertcookieagendakicker{#1}}
+\newcommand{\cookieagendatitle}[1]{\gdef\insertcookieagendatitle{#1}}
+\newcommand{\cookieagendawatermark}[1]{\gdef\insertcookieagendawatermark{#1}}
+\newcommand{\cookiesectionlabel}[1]{\gdef\insertcookiesectionlabel{#1}}
 
 % -----------------------------------------------------------------------------
 % Registro e renderização multi-autor
@@ -414,12 +422,14 @@
         (current page.south west) rectangle ($(current page.north west)+(.060\paperwidth,0)$);
       \fill[cookieAccent]
         (current page.south west) rectangle ($(current page.north west)+(.012\paperwidth,0)$);
-      \node[anchor=east,text=cookieAccent!7,font=\usebeamerfont{cookie agenda watermark}]
-        at ($(current page.east)+(-.060\paperwidth,-.185\paperheight)$) {UFPA};
+      \ifdefempty{\insertcookieagendawatermark}{}{%
+        \node[anchor=east,text=cookieAccent!7,font=\usebeamerfont{cookie agenda watermark}]
+          at ($(current page.east)+(-.060\paperwidth,-.185\paperheight)$) {\insertcookieagendawatermark};
+      }%
       \node[anchor=west,text=cookieAccent,font=\usebeamerfont{cookie agenda kicker}]
-        at ($(current page.west)+(.087\paperwidth,.145\paperheight)$) {ROADMAP};
+        at ($(current page.west)+(.087\paperwidth,.145\paperheight)$) {\MakeUppercase{\insertcookieagendakicker}};
       \node[anchor=west,text=cookieInk,font=\usebeamerfont{cookie agenda title}]
-        at ($(current page.west)+(.087\paperwidth,.005\paperheight)$) {Agenda};
+        at ($(current page.west)+(.087\paperwidth,.005\paperheight)$) {\insertcookieagendatitle};
       \draw[cookieAccent,line width=1.2pt]
         ($(current page.west)+(.087\paperwidth,-.120\paperheight)$)
         -- ($(current page.west)+(.177\paperwidth,-.120\paperheight)$);
@@ -536,7 +546,7 @@
         {\begin{minipage}[c]{.62\paperwidth}
           \raggedright
           {\color{cookieAccent}\usebeamerfont{cookie subsection kicker}%
-            SECTION~\insertsectionnumber\hspace{.65em}\textcolor{cookieLine}{/}\hspace{.65em}\MakeUppercase{\insertsectionhead}\par}%
+            \MakeUppercase{\insertcookiesectionlabel}~\insertsectionnumber\hspace{.65em}\textcolor{cookieLine}{/}\hspace{.65em}\MakeUppercase{\insertsectionhead}\par}%
           \vspace{1.2em}%
           {\usebeamerfont{subsection title}\usebeamercolor[fg]{subsection title}%
             \cookie@format{\insertsubsectionhead}\par}%

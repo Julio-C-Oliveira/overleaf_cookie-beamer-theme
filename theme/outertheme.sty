@@ -235,28 +235,30 @@
 % -----------------------------------------------------------------------------
 % Página de notas (note page)
 % -----------------------------------------------------------------------------
+\newcommand{\insertcookienoteslabel}{\cookie@langtext{Notas do apresentador}{Speaker notes}}
+\newcommand{\cookienoteslabel}[1]{\gdef\insertcookienoteslabel{#1}}
+
 \setbeamertemplate{note page}{%
   \begin{tikzpicture}[remember picture,overlay]
     \fill[cookiePaper] (current page.south west) rectangle (current page.north east);
     \fill[cookieAccent] (current page.south west) rectangle ($(current page.north west)+(.014\paperwidth,0)$);
   \end{tikzpicture}%
-  \begingroup\color{cookieInk}\usebeamerfont{note page}
-  \vspace*{.045\paperheight}%
-  \begin{minipage}[t]{.61\paperwidth}
-    \cookiekicker{Speaker notes}\par\vspace{.55em}
-    {\usebeamerfont{cookie note title}\insertshortframetitle\par}%
-    \vspace{.35em}
-    {\footnotesize\color{cookieMuted}%
+  \begingroup\color{cookieInk}\usebeamerfont{note page}%
+  \vspace*{.015\paperheight}%
+  \noindent\begin{minipage}[c]{.72\textwidth}
+    {\usebeamerfont{cookie note kicker}\textcolor{cookieAccent}{\MakeUppercase{\insertcookienoteslabel}}\par}\vspace{.15em}%
+    {\usebeamerfont{cookie note title}\insertshortframetitle\par}\vspace{.1em}%
+    {\usebeamerfont{cookie note meta}\color{cookieMuted}%
       \insertsectionhead%
-      \ifx\insertsubsectionhead\@empty\else\hspace{.55em}/\hspace{.55em}\insertsubsectionhead\fi
+      \ifx\subsecname\@empty\else\hspace{.45em}/\hspace{.45em}\insertsubsectionhead\fi
     }%
   \end{minipage}%
   \hfill
-  \begin{minipage}[t]{.27\paperwidth}
-    \raggedleft\insertslideintonotes{0.25}
+  \begin{minipage}[c]{.24\textwidth}
+    \raggedleft\insertslideintonotes{0.18}
   \end{minipage}%
-  \par\vspace{.55em}
-  {\color{cookieLine}\rule{\textwidth}{.45pt}}\par\vspace{.8em}
+  \par\vspace{.25em}%
+  {\color{cookieLine}\hrule height .45pt}\vspace{.25em}%
   \insertnote
   \endgroup
 }

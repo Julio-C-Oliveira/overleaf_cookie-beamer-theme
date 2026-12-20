@@ -60,6 +60,7 @@
 \def\cookie@closing{none}
 \def\cookie@covered{invisible}
 \def\cookie@notes{hide}
+\def\cookie@lang{pt}
 
 \pgfkeys{
   /cookie/.is family,
@@ -118,11 +119,15 @@
   notes/show/.code   = \def\cookie@notes{show},
   notes/second/.code = \def\cookie@notes{second},
   notes/only/.code   = \def\cookie@notes{only},
+  lang/.is choice,
+  lang/pt/.code = \def\cookie@lang{pt},
+  lang/en/.code = \def\cookie@lang{en},
   accent/.code      = \def\cookie@accent{#1},
   coloraccent/.code = \def\cookie@accent{#1},
   % Compatibility with common awesome-beamer options.
-  english/.code = {},
-  german/.code  = {},
+  english/.code    = \def\cookie@lang{en},
+  portuguese/.code = \def\cookie@lang{pt},
+  german/.code     = {},
   color/.code   = {},
   notoc/.code   = \def\cookie@toc{none},
   secslide/.code    = \def\cookie@sectionpage{progressbar},
@@ -132,6 +137,12 @@
 }
 
 \ProcessPgfPackageOptions{/cookie}
+
+% Purely expandable language helper (safe inside \MakeUppercase and \cookieset)
+\def\cookie@lang@en{en}
+\newcommand{\cookie@langtext}[2]{%
+  \ifx\cookie@lang\cookie@lang@en #2\else #1\fi
+}
 
 % -----------------------------------------------------------------------------
 % Modular theme components (theme/*.sty)

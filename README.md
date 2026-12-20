@@ -84,8 +84,9 @@ demo, so `latexmk demo.tex` rebuilds `demo.pdf`.
 | `closing` | `none`, `contact` | `none` |
 | `covered` | `invisible`, `transparent` | `invisible` |
 | `notes` | `hide`, `show`, `second`, `only` | `hide` |
+| `lang` | `pt`, `en` | `pt` |
 
-`coloraccent=<color>` is accepted as an alias for `accent=<color>`.
+`coloraccent=<color>` is accepted as an alias for `accent=<color>`. `portuguese` and `english` are accepted as aliases for `lang=pt` and `lang=en`.
 
 The structural number rail uses dimmed accent colors by default so values such
 as `1.1` support the title instead of competing with it. Use
@@ -94,6 +95,27 @@ as `1.1` support the title instead of competing with it. Use
 The progress subsection page reports the current subsection and the number of
 subsections in its section. Run LuaLaTeX twice after changing the section
 structure; `latexmk` handles this automatically.
+
+## Language and internal labels
+
+Built-in labels default to Portuguese (`lang=pt`) and switch to English with
+`lang=en` (or mid-deck via `\cookieset{lang=en}`). Every label can also be
+overridden individually in the preamble:
+
+```tex
+\cookieagendakicker{ROTEIRO}            % default: ROTEIRO (pt) / ROADMAP (en)
+\cookieagendatitle{Agenda}              % default: Agenda
+\cookieagendawatermark{UFPA}            % set empty {} to hide the watermark
+\cookiesectionlabel{SEÇÃO}              % default: SEÇÃO (pt) / SECTION (en)
+\cookienoteslabel{Notas do apresentador}% default: Notas do apresentador (pt) / Speaker notes (en)
+\cookiealgoinput{Entrada}               % default: Entrada (pt) / Input (en)
+\cookiealgooutput{Saída}                % default: Saída (pt) / Output (en)
+```
+
+Closing-slide defaults (`\cookieclosingtitle`, `\cookieclosingtext`, and
+`\cookieclosingqrlabel`) also follow `lang` (`Obrigado` / `Perguntas?` /
+`Escaneie para os slides` vs. `Thank you` / `Questions?` / `Scan for the
+slides`) whenever not set explicitly.
 
 ## LuaLaTeX and fonts
 
@@ -235,7 +257,8 @@ Cookie uses ordinary Beamer components and adds a few small helpers:
 \cookiepenguin[scale=.55]
 ```
 
-A light card works well in columns:
+A light card works well in columns (`halign=flush left` is enabled by default
+to avoid stretched word spacing in narrow cards):
 
 ```tex
 \begin{cookiecard}[title=Result]
@@ -359,8 +382,12 @@ stays fixed while the visual focus changes.
 
 ## Speaker notes
 
-Cookie uses native Beamer `\note{...}` commands and adds a styled note page.
-Choose the output mode in the theme options:
+Cookie uses native Beamer `\note{...}` commands and adds a compact note page
+layout with the header and a `0.18`-scale slide thumbnail aligned on the same
+row, leaving maximum space for speaker notes. Header typography is centralized
+in `theme/fonttheme.sty` (`cookie note kicker`, `cookie note title`,
+`cookie note meta`, and `note page`), and the kicker text can be customized
+with `\cookienoteslabel{...}`. Choose the output mode in the theme options:
 
 ```tex
 \usetheme[notes=second]{cookie} % slide on the left, notes on the right
@@ -437,8 +464,9 @@ smiley QED when `tikzsymbols` is available.
 ]{cookie}
 ```
 
-Compatibility aliases are retained for `english`, `german`, `color`, `notoc`,
-`secslide`, `subsecslide`, and `nonumbersinframetitle`. Cookie does not recreate
+Compatibility aliases are retained for `english` (`lang=en`), `portuguese`
+(`lang=pt`), `german`, `color`, `notoc`, `secslide`, `subsecslide`, and
+`nonumbersinframetitle`. Cookie does not recreate
 every general-purpose macro from `smile.sty`; load specialized packages and
 TikZ libraries explicitly when a deck uses them.
 

@@ -41,11 +41,12 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 | Slide Type | Visual Geometry & Behavior |
 |---|---|
 | **Title Page (`\maketitle`)** | Asymmetric 16:9 split. Left area (`.58\paperwidth`, left margin `.070\paperwidth`): tagline kicker → bold title → bold subtitle → short accent rule → author block (`.53\paperwidth` safe width left of diagonal cut) → `location / date` pinned to bottom. Right angled wedge (from `.69\paperwidth` top to `.57\paperwidth` bottom): `cookieAccent` fill (or clipped `\cookietitleimage` with translucent tint) + centered `\titlegraphic`. |
-| **Agenda (`\makeagenda`)** | Left vertical accent bar (`.012` + `.060\paperwidth` soft strip), `ROADMAP` kicker, `Agenda` title, short rule, faint `UFPA` watermark bottom-right (`theme/innertheme.sty`), and vertically centered TOC on the right (`.360\paperwidth` start, `.58\paperwidth` wide). **Automatically splits into 2 columns when total sections > 6** (hides subsections by default). |
+| **Agenda (`\makeagenda`)** | Left vertical accent bar (`.012` + `.060\paperwidth` soft strip), `ROTEIRO` / `ROADMAP` kicker (`\cookieagendakicker`), `Agenda` title (`\cookieagendatitle`), short rule, faint `UFPA` watermark bottom-right (`\cookieagendawatermark`, pass `{}` to hide), and vertically centered TOC on the right (`.360\paperwidth` start, `.58\paperwidth` wide). **Automatically splits into 2 columns when total sections > 6** (hides subsections by default). |
 | **Section Divider (`\section{...}`)** | Left accent bar, vertically centered stacked block (`.72\paperwidth`): large accent section number → multi-line-safe bold title → optional section progress bar (`progressbar` mode), plus two small accent circles top-right. |
-| **Subsection Divider (`\subsection{...}`)** | Left accent bar, vertically centered stacked block (`.62\paperwidth`): `SECTION X / TITLE` kicker → multi-line-safe title → local subsection progress bar + `i / N` counter (or short rule in `simple` mode), plus faint `X.Y` watermark top-right. |
+| **Subsection Divider (`\subsection{...}`)** | Left accent bar, vertically centered stacked block (`.62\paperwidth`): `SEÇÃO X / TITLE` (or `SECTION X / TITLE` via `\cookiesectionlabel`) kicker → multi-line-safe title → local subsection progress bar + `i / N` counter (or short rule in `simple` mode), plus faint `X.Y` watermark top-right. |
 | **Content Frame** | Top header band with structural `number rail` (`1.1`, `.065\paperwidth`) left of title/subtitle + hairline divider (or progress bar if `progressbar=frametitle`). Body margins: left `.070\paperwidth`, right `.055\paperwidth`. Bottom footline: auto-width author slot + short title + right-aligned current section + solid accent frame-number badge (`.18\paperwidth`). |
 | **Standout / Closing** | Full `cookieAccent` canvas, crisp white typography, no header/footer. Closing slide (`\makeclosing`): `.62\paperwidth` left column (title, message, multi-author grid) + `.25\paperwidth` right column (white-bordered clickable QR code + label + Cookie penguin, or large penguin if no QR). |
+| **Speaker Notes (`note page`)** | Compact light-paper page with left accent bar, top `.015\paperheight` margin, vertically centered header row (`.72\textwidth` kicker + short frametitle + `section / subsection` breadcrumb omitting `/` when outside a subsection) paired with a `0.18`-scale slide thumbnail (`.24\textwidth`), hairline `\hrule`, and full-width `\insertnote` body. |
 
 ---
 
@@ -69,9 +70,10 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 | `closing` | `none` \| `contact` | Auto-insert `\makeclosing` at `\end{document}` |
 | `covered` | `invisible` \| `transparent` | Hide vs faintly dim uncovered overlay elements |
 | `notes` | `hide` \| `show` \| `second` \| `only` | Speaker notes rendering mode |
+| `lang` | `pt` \| `en` | Language of built-in labels (agenda, subsection, notes, closing defaults, `algorithm2e`) |
 
-- **Mid-deck override:** `\cookieset{background=dark,accent=cookieWarm,covered=transparent}`.
-- **Awesome-beamer compatibility aliases:** `english`, `german`, `color`, `notoc`, `secslide`, `subsecslide`, `nonumbersinframetitle`.
+- **Mid-deck override:** `\cookieset{background=dark,accent=cookieWarm,covered=transparent,lang=en}`.
+- **Compatibility aliases:** `english` (`lang=en`), `portuguese` (`lang=pt`), `german`, `color`, `notoc`, `secslide`, `subsecslide`, `nonumbersinframetitle`.
 
 ---
 
@@ -80,7 +82,7 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 ```latex
 \definecolor{cookieDemoBlue}{HTML}{356AE6}
 \usetheme[
-  accent=cookieDemoBlue, progressbar=foot,
+  accent=cookieDemoBlue, lang=en, progressbar=foot,
   sectionpage=progressbar, subsectionpage=progressbar,
   numbering=fraction, numberrail=subsection,
   block=fill, notes=hide, toc=aftertitle, closing=contact
@@ -106,11 +108,20 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 % \cookieshortauthor{Mars, Júlio \& Ana}  % override auto footline author label
 % \cookieclearauthors                     % clear registry
 
-% Closing slide fields (when closing=contact or calling \makeclosing manually)
+% Closing slide fields (default values follow lang=pt|en when omitted)
 \cookieclosingtitle{Thank you}
 \cookieclosingtext{Questions and feedback are welcome.}
 \cookieclosingqr{https://example.org/project}
 \cookieclosingqrlabel{Scan for slides and code}
+
+% Optional internal label overrides (all default dynamically to lang=pt|en)
+% \cookieagendakicker{ROTEIRO}             % pt: ROTEIRO | en: ROADMAP
+% \cookieagendatitle{Agenda}               % pt/en: Agenda
+% \cookieagendawatermark{UFPA}             % pass {} to hide watermark
+% \cookiesectionlabel{SEÇÃO}               % pt: SEÇÃO | en: SECTION
+% \cookienoteslabel{Notas do apresentador} % pt: Notas do apresentador | en: Speaker notes
+% \cookiealgoinput{Entrada}                % pt: Entrada | en: Input
+% \cookiealgooutput{Saída}                 % pt: Saída | en: Output
 ```
 
 ### Multi-Author Scaling & Rules
@@ -172,6 +183,7 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 ```
 
 ### 5.3 Side-by-Side Comparison (`cookiecard` — Center Narrative — `cookiecard`)
+*(`cookiecard` sets `halign=flush left` by default to prevent stretched justification inside narrow columns; pass `halign=center` or `\centering` when centering media.)*
 ```latex
 \begin{frame}{Tradeoff comparison}
   \begin{columns}[T,onlytextwidth]
@@ -395,7 +407,7 @@ void square4(float *x) {
 \end{frame}
 ```
 - Standalone listings: `\lstset{style=cookie}` (framed, tinted) or `style=cookiebare` (frameless).
-- Algorithms (`algorithm2e` pre-configured with `ruled`, `vlined`, `linesnumbered`, `\KwIn`, `\KwOut`, themed keywords/comments/line numbers):
+- Algorithms (`algorithm2e` pre-configured with `ruled`, `vlined`, `linesnumbered`, `\KwIn`/`\KwOut` localized via `lang=pt|en` (`Entrada`/`Saída` vs `Input`/`Output`, overridable via `\cookiealgoinput`/`\cookiealgooutput`), themed keywords/comments/line numbers):
 
 ```latex
 \begin{frame}{Algorithm example}{Readable line numbers and inline comments}
@@ -457,7 +469,8 @@ Edit defaults in `theme/fonttheme.sty` or override per deck in `sections/00-defi
 |---|---|---|
 | **Content** | `normal text` / `frametitle` / `framesubtitle` / `number rail` | `11.8/14.4` · `17/20 bold` · `9.5/12` · `17/20 bold` |
 | **Content** | `cookie kicker` / `cookie quote` / `cookie quote author` / `cookie listing` | `7.5/9 bold` · `16/21 italic` · `\small bold` · `\ttfamily\small` |
-| **Content** | `note page` / `cookie note title` / `caption` / `block title` | `\small` · `18/22 bold` · `\scriptsize` · `bold` |
+| **Content** | `note page` / `cookie note {kicker,title,meta}` | `\small` · `6/7.5 bold` · `11/13 bold` · `8/9.5` |
+| **Content** | `caption` / `block title` | `\scriptsize` · `bold` |
 | **Title Page** | `title` / `subtitle` / `date` | `27/31 bold` · `11.4/15` · `\small` |
 | **Title Authors** | `cookie title author 1 {name,email,institute}` | `11.5/13.5 bold` · `9.5/11.5` · `9.5/11.5` |
 | **Title Authors** | `cookie title author 2 {name,email,institute}` | `11/13 bold` · `9/11` · `9/11` |
@@ -478,7 +491,7 @@ Edit defaults in `theme/fonttheme.sty` or override per deck in `sections/00-defi
 ### Where to Customize Theme Internals
 - **Change font sizes or families:** `theme/fonttheme.sty`.
 - **Change brand palette or dark mode colors:** `theme/colortheme.sty`.
-- **Change Agenda `UFPA` watermark / `ROADMAP` / `Agenda` labels:** `\makeagenda` in `theme/innertheme.sty`.
+- **Change built-in language or labels (Agenda kicker/title/watermark, section divider, notes kicker, algorithm `\KwIn`/`\KwOut`, closing defaults):** use `lang=pt|en` in `\usetheme` / `\cookieset` and/or `\cookieagendakicker`, `\cookieagendatitle`, `\cookieagendawatermark`, `\cookiesectionlabel`, `\cookienoteslabel`, `\cookiealgoinput`, `\cookiealgooutput` in `sections/00-definitions.tex`.
 - **Change footline / header / progress bar geometry:** `theme/outertheme.sty`.
 - **Add new slide content:** edit `sections/01-*.tex` .. `10-references.tex` (imported by `demo.tex`); keep preamble config in `sections/00-definitions.tex`.
 

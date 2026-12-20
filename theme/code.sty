@@ -38,6 +38,11 @@
 % -----------------------------------------------------------------------------
 % Algoritmos (algorithm2e)
 % -----------------------------------------------------------------------------
+\newcommand{\insertcookiealgoinput}{\cookie@langtext{Entrada}{Input}}
+\newcommand{\insertcookiealgooutput}{\cookie@langtext{Saída}{Output}}
+\newcommand{\cookiealgoinput}[1]{\gdef\insertcookiealgoinput{#1}}
+\newcommand{\cookiealgooutput}[1]{\gdef\insertcookiealgooutput{#1}}
+
 \newcommand{\cookiealgokw}[1]{\textcolor{cookieAlgorithmKeyword}{\bfseries\sffamily #1}}
 \newcommand{\cookiealgoarg}[1]{\emph{#1}}
 \newcommand{\cookiealgofunc}[1]{\textsc{#1}}
@@ -67,8 +72,8 @@
     \SetAlCapHSkip{0pt}%
     \SetAlgoCaptionLayout{centerline}%
     \SetAlgoCaptionSeparator{:}%
-    \SetKwInput{KwIn}{Input}%
-    \SetKwInput{KwOut}{Output}%
+    \SetKwInput{KwIn}{\insertcookiealgoinput}%
+    \SetKwInput{KwOut}{\insertcookiealgooutput}%
     \setlength{\algoheightrule}{0.6pt}%
     \setlength{\algotitleheightrule}{0.6pt}%
     \setlength{\interspacetitleruled}{4pt}%
