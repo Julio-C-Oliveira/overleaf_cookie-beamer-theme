@@ -199,11 +199,16 @@ optional clickable QR code:
 \cookieclosingtext{Questions?}
 \cookieclosingqr{https://example.org/my-slides}
 \cookieclosingqrlabel{Slides and source}
+% Optional: replace or hide the default Cookie penguin on the closing slide
+% \cookieclosinggraphic{\includegraphics[height=1.4cm]{assets/logo.png}}
+% \cookieclosinggraphic{}
 \makeclosing
 ```
 
 Add `closing=contact` to insert the closing slide automatically. Cookie uses
-`qrcode` when it is installed and falls back to a clickable URL otherwise.
+`qrcode` when it is installed and falls back to a clickable URL otherwise. If
+both `\cookieclosingqr` and `\cookieclosinggraphic{}` are empty, the left text
+column expands automatically across the slide.
 
 ## Background images on ordinary frames
 

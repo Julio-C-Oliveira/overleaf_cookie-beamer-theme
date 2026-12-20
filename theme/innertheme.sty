@@ -22,6 +22,9 @@
 \newcommand{\insertcookieclosingtext}{\cookie@langtext{Perguntas?}{Questions?}}
 \newcommand{\insertcookieclosingqr}{}
 \newcommand{\insertcookieclosingqrlabel}{\cookie@langtext{Escaneie para os slides}{Scan for the slides}}
+\newif\ifcookie@customclosinggraphic
+\cookie@customclosinggraphicfalse
+\newcommand{\insertcookieclosinggraphic}{}
 \newcommand{\insertcookieagendakicker}{\cookie@langtext{ROTEIRO}{ROADMAP}}
 \newcommand{\insertcookieagendatitle}{\cookie@langtext{Agenda}{Agenda}}
 \newcommand{\insertcookieagendawatermark}{UFPA}
@@ -38,6 +41,10 @@
 \newcommand{\cookieclosingtext}[1]{\gdef\insertcookieclosingtext{#1}}
 \newcommand{\cookieclosingqr}[1]{\gdef\insertcookieclosingqr{#1}}
 \newcommand{\cookieclosingqrlabel}[1]{\gdef\insertcookieclosingqrlabel{#1}}
+\newcommand{\cookieclosinggraphic}[1]{%
+  \global\cookie@customclosinggraphictrue
+  \gdef\insertcookieclosinggraphic{#1}%
+}
 \newcommand{\cookieagendakicker}[1]{\gdef\insertcookieagendakicker{#1}}
 \newcommand{\cookieagendatitle}[1]{\gdef\insertcookieagendatitle{#1}}
 \newcommand{\cookieagendawatermark}[1]{\gdef\insertcookieagendawatermark{#1}}
@@ -626,9 +633,65 @@
 % -----------------------------------------------------------------------------
 % Slide de encerramento (Closing frame)
 % -----------------------------------------------------------------------------
+\newif\ifcookie@closinghasgraphic
+\newif\ifcookie@closinghasright
+
+\newcommand{\cookie@evalclosinglayout}{%
+  \cookie@closinghasgraphicfalse
+  \ifcookie@customclosinggraphic
+    \ifdefempty{\insertcookieclosinggraphic}{}{\cookie@closinghasgraphictrue}%
+  \else
+    \cookie@closinghasgraphictrue
+  \fi
+  \cookie@closinghasrightfalse
+  \ifdefempty{\insertcookieclosingqr}{}{\cookie@closinghasrighttrue}%
+  \ifcookie@closinghasgraphic\cookie@closinghasrighttrue\fi
+  \ifcookie@closinghasright
+    \def\cookie@closingleftwd{.62\paperwidth}%
+  \else
+    \def\cookie@closingleftwd{\textwidth}%
+  \fi
+}
+
+\newcommand{\cookie@renderclosingright}{%
+  \ifcookie@closinghasright
+    \hfill
+    \begin{minipage}[c]{.25\paperwidth}
+      \centering
+      \ifdefempty{\insertcookieclosingqr}{%
+        \ifcookie@customclosinggraphic
+          \insertcookieclosinggraphic
+        \else
+          \cookiepenguin[scale=.78]
+        \fi
+      }{%
+        \ifcookie@qrcodeavailable
+          \begingroup
+          \setlength{\fboxsep}{2.0mm}%
+          \href{\insertcookieclosingqr}{\colorbox{white}{{\color{black}\normalfont\normalsize\qrcode[height=.18\paperheight]{\insertcookieclosingqr}}}}%
+          \endgroup
+        \else
+          {\small\ttfamily\url{\insertcookieclosingqr}}%
+        \fi
+        \par\vspace{.45em}
+        {\usebeamerfont{cookie closing qr label}\insertcookieclosingqrlabel\par}%
+        \ifcookie@closinghasgraphic
+          \vspace{.45em}
+          \ifcookie@customclosinggraphic
+            \insertcookieclosinggraphic
+          \else
+            \cookiepenguin[scale=.36]
+          \fi
+        \fi
+      }%
+    \end{minipage}%
+  \fi
+}
+
 \newcommand{\makeclosing}{%
+  \cookie@evalclosinglayout
   \begin{frame}[noframenumbering,standout]
-    \begin{minipage}[c]{.62\paperwidth}
+    \begin{minipage}[c]{\cookie@closingleftwd}
       \raggedright
       {\usebeamerfont{standout}\insertcookieclosingtitle\par}
       \vspace{.55em}
@@ -643,26 +706,7 @@
         }
       \fi
     \end{minipage}%
-    \hfill
-    \begin{minipage}[c]{.25\paperwidth}
-      \centering
-      \ifdefempty{\insertcookieclosingqr}{%
-        \cookiepenguin[scale=.78]
-      }{%
-        \ifcookie@qrcodeavailable
-          \begingroup
-          \setlength{\fboxsep}{2.0mm}%
-          \href{\insertcookieclosingqr}{\colorbox{white}{{\color{black}\normalfont\normalsize\qrcode[height=.18\paperheight]{\insertcookieclosingqr}}}}%
-          \endgroup
-        \else
-          {\small\ttfamily\url{\insertcookieclosingqr}}%
-        \fi
-        \par\vspace{.45em}
-        {\usebeamerfont{cookie closing qr label}\insertcookieclosingqrlabel\par}%
-        \vspace{.45em}
-        \cookiepenguin[scale=.36]
-      }%
-    \end{minipage}%
+    \cookie@renderclosingright
   \end{frame}%
 }
 

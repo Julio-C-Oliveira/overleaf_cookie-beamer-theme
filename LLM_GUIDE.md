@@ -45,7 +45,7 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 | **Section Divider (`\section{...}`)** | Left accent bar, vertically centered stacked block (`.72\paperwidth`): large accent section number → multi-line-safe bold title → optional section progress bar (`progressbar` mode), plus two small accent circles top-right. |
 | **Subsection Divider (`\subsection{...}`)** | Left accent bar, vertically centered stacked block (`.62\paperwidth`): `SEÇÃO X / TITLE` (or `SECTION X / TITLE` via `\cookiesectionlabel`) kicker → multi-line-safe title → local subsection progress bar + `i / N` counter (or short rule in `simple` mode), plus faint `X.Y` watermark top-right. |
 | **Content Frame** | Top header band with structural `number rail` (`1.1`, `.065\paperwidth`) left of title/subtitle + hairline divider (or progress bar if `progressbar=frametitle`). Body margins: left `.070\paperwidth`, right `.055\paperwidth`. Bottom footline: auto-width author slot + short title + right-aligned current section + solid accent frame-number badge (`.18\paperwidth`). |
-| **Standout / Closing** | Full `cookieAccent` canvas, crisp white typography, no header/footer. Closing slide (`\makeclosing`): `.62\paperwidth` left column (title, message, multi-author grid) + `.25\paperwidth` right column (white-bordered clickable QR code + label + Cookie penguin, or large penguin if no QR). |
+| **Standout / Closing** | Full `cookieAccent` canvas, crisp white typography, no header/footer. Closing slide (`\makeclosing`): `.62\paperwidth` left column (title, message, multi-author grid) + `.25\paperwidth` right column (white-bordered clickable QR code + label + closing graphic/penguin via `\cookieclosinggraphic`, or large graphic if no QR). Automatically expands the left column to full `\textwidth` when both QR and `\cookieclosinggraphic{}` are empty. |
 | **Speaker Notes (`note page`)** | Compact light-paper page with left accent bar, top `.015\paperheight` margin, vertically centered header row (`.72\textwidth` kicker + short frametitle + `section / subsection` breadcrumb omitting `/` when outside a subsection) paired with a `0.18`-scale slide thumbnail (`.24\textwidth`), hairline `\hrule`, and full-width `\insertnote` body. |
 
 ---
@@ -113,6 +113,8 @@ Understanding how Cookie lays out its built-in slides prevents overflow and visu
 \cookieclosingtext{Questions and feedback are welcome.}
 \cookieclosingqr{https://example.org/project}
 \cookieclosingqrlabel{Scan for slides and code}
+% \cookieclosinggraphic{}                                  % hide default penguin
+% \cookieclosinggraphic{\includegraphics[height=1.4cm]{...}} % replace with custom logo/TikZ
 
 % Optional internal label overrides (all default dynamically to lang=pt|en)
 % \cookieagendakicker{ROTEIRO}             % pt: ROTEIRO | en: ROADMAP
@@ -512,6 +514,7 @@ Edit defaults in `theme/fonttheme.sty` or override per deck in `sections/00-defi
 - **Change font sizes or families:** `theme/fonttheme.sty`.
 - **Change brand palette or dark mode colors:** `theme/colortheme.sty`.
 - **Change built-in language or labels (Agenda kicker/title/watermark, section divider, notes kickers, algorithm caption/`\KwIn`/`\KwOut`, closing defaults):** use `lang=pt|en` in `\usetheme` / `\cookieset` and/or `\cookieagendakicker`, `\cookieagendatitle`, `\cookieagendawatermark`, `\cookiesectionlabel`, `\cookienoteslabel`, `\cookienotescriptlabel`, `\cookienotehintlabel`, `\cookiealgoname`, `\cookiealgolistname`, `\cookiealgoinput`, `\cookiealgooutput` in `sections/00-definitions.tex`.
+- **Replace or hide the closing slide mascot:** call `\cookieclosinggraphic{...}` (image or TikZ) or `\cookieclosinggraphic{}` (empty) in `sections/00-definitions.tex`.
 - **Change footline / header / progress bar geometry:** `theme/outertheme.sty`.
 - **Add new slide content:** edit `sections/01-*.tex` .. `10-references.tex` (imported by `demo.tex`); keep preamble config in `sections/00-definitions.tex`.
 
